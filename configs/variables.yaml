@@ -1,0 +1,141 @@
+# AgentCast — key forecast variable definitions
+# format: variable name → {long_name, units, pressure_level(hPa, upper-air only), type}
+
+key_variables:
+  # upper-air variables (with pressure levels)
+  z_500:
+    long_name: Geopotential at 500 hPa
+    units: m2/s2
+    level: 500
+    type: upper
+    reward_weight: 0.30   # most important for medium-range forecasts
+
+  z_250:
+    long_name: Geopotential at 250 hPa
+    units: m2/s2
+    level: 250
+    type: upper
+    reward_weight: 0.10
+
+  t_850:
+    long_name: Temperature at 850 hPa
+    units: K
+    level: 850
+    type: upper
+    reward_weight: 0.20
+
+  t_500:
+    long_name: Temperature at 500 hPa
+    units: K
+    level: 500
+    type: upper
+    reward_weight: 0.05
+
+  u_500:
+    long_name: U-wind at 500 hPa
+    units: m/s
+    level: 500
+    type: upper
+    reward_weight: 0.05
+
+  v_500:
+    long_name: V-wind at 500 hPa
+    units: m/s
+    level: 500
+    type: upper
+    reward_weight: 0.05
+
+  # surface variables
+  t2m:
+    long_name: 2-metre temperature
+    units: K
+    level: null
+    type: surface
+    reward_weight: 0.15
+
+  msl:
+    long_name: Mean sea level pressure
+    units: Pa
+    level: null
+    type: surface
+    reward_weight: 0.10
+
+# vertical profile levels (used by the state-encoder profile summary)
+profile_levels_hpa: [50, 200, 500, 850, 1000]
+
+# profile variables
+profile_variables: [z, t]
+
+# NWP-Benchmark channel-name mapping (each model → canonical variable names)
+# used for model_cache.py extract key channels from each model output
+channel_map:
+  pangu:
+    z_500: {var: z, level: 500, type: upper}
+    z_250: {var: z, level: 250, type: upper}
+    t_850: {var: t, level: 850, type: upper}
+    t_500: {var: t, level: 500, type: upper}
+    u_500: {var: u, level: 500, type: upper}
+    v_500: {var: v, level: 500, type: upper}
+    t2m:   {var: t2m, level: null, type: surface}
+    msl:   {var: msl, level: null, type: surface}
+
+  stormer:
+    z_500: {var: z, level: 500, type: upper}
+    z_250: {var: z, level: 250, type: upper}
+    t_850: {var: t, level: 850, type: upper}
+    t_500: {var: t, level: 500, type: upper}
+    u_500: {var: u, level: 500, type: upper}
+    v_500: {var: v, level: 500, type: upper}
+    t2m:   {var: t2m, level: null, type: surface}
+    msl:   {var: msl, level: null, type: surface}
+
+  fengwu:
+    z_500: {var: z, level: 500, type: upper}
+    z_250: {var: z, level: 250, type: upper}
+    t_850: {var: t, level: 850, type: upper}
+    t_500: {var: t, level: 500, type: upper}
+    u_500: {var: u, level: 500, type: upper}
+    v_500: {var: v, level: 500, type: upper}
+    t2m:   {var: t2m, level: null, type: surface}
+    msl:   {var: msl, level: null, type: surface}
+
+  fuxi:
+    # FuXi uses uppercase variable names (Z, T, U, V, MSL)
+    z_500: {var: Z, level: 500, type: upper}
+    z_250: {var: Z, level: 250, type: upper}
+    t_850: {var: T, level: 850, type: upper}
+    t_500: {var: T, level: 500, type: upper}
+    u_500: {var: U, level: 500, type: upper}
+    v_500: {var: V, level: 500, type: upper}
+    t2m:   {var: null, level: null, type: surface}  # FuXi no t2m
+    msl:   {var: MSL, level: null, type: surface}
+
+  graphcast:
+    z_500: {var: geopotential, level: 500, type: upper}
+    z_250: {var: geopotential, level: 250, type: upper}
+    t_850: {var: temperature, level: 850, type: upper}
+    t_500: {var: temperature, level: 500, type: upper}
+    u_500: {var: u_component_of_wind, level: 500, type: upper}
+    v_500: {var: v_component_of_wind, level: 500, type: upper}
+    t2m:   {var: 2m_temperature, level: null, type: surface}
+    msl:   {var: mean_sea_level_pressure, level: null, type: surface}
+
+  aurora:
+    z_500: {var: z, level: 500, type: upper}
+    z_250: {var: z, level: 250, type: upper}
+    t_850: {var: t, level: 850, type: upper}
+    t_500: {var: t, level: 500, type: upper}
+    u_500: {var: u, level: 500, type: upper}
+    v_500: {var: v, level: 500, type: upper}
+    t2m:   {var: t2m, level: null, type: surface}
+    msl:   {var: msl, level: null, type: surface}
+
+  neuralgcm:
+    z_500: {var: geopotential, level: 500, type: upper}
+    z_250: {var: geopotential, level: 250, type: upper}
+    t_850: {var: temperature, level: 850, type: upper}
+    t_500: {var: temperature, level: 500, type: upper}
+    u_500: {var: u_component_of_wind, level: 500, type: upper}
+    v_500: {var: v_component_of_wind, level: 500, type: upper}
+    t2m:   {var: null, level: null, type: surface}  # NeuralGCM no t2m
+    msl:   {var: null, level: null, type: surface}

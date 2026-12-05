@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the BlendCast paper."
+title: "BlendCast: Teaching Vision-Language Models to Anticipate Member Skill in Weather Ensembles"
+authors:
+  - family-names: Han
+    given-names: Tao
+  - family-names: Ling
+    given-names: Fenghua
+  - family-names: Du
+    given-names: Dazhao
+  - family-names: Li
+    given-names: Haoxi
+  - family-names: Wen
+    given-names: Zhibin
+  - family-names: Zhang
+    given-names: Guangtao
+  - family-names: Guo
+    given-names: Song
+  - family-names: Bai
+    given-names: Lei
+year: 2026
+url: "https://openreview.net/forum?id=t52ZKfBzJk"
+type: article

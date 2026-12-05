@@ -1,0 +1,54 @@
+# AgentCast — region definitions
+# lat_min/lat_max: latitude (degrees) , negative values mean south latitude
+# lon_min/lon_max: longitude (degrees) , 0–360 east longitude
+
+regions:
+  global:
+    lat_min: -90
+    lat_max:  90
+    lon_min:   0
+    lon_max: 360
+    description: "global"
+
+  tropics:
+    lat_min: -30
+    lat_max:  30
+    lon_min:   0
+    lon_max: 360
+    description: "tropics (±30°)"
+
+  extratropics_nh:
+    lat_min:  30
+    lat_max:  90
+    lon_min:   0
+    lon_max: 360
+    description: "Northern Hemisphere mid-high latitudes (30°N–90°N)"
+
+  extratropics_sh:
+    lat_min: -90
+    lat_max: -30
+    lon_min:   0
+    lon_max: 360
+    description: "Southern Hemisphere mid-high latitudes (30°S–90°S)"
+
+  europe:
+    lat_min:  35
+    lat_max:  72
+    lon_min: 350   # -10° = 350°E
+    lon_max:  40
+    description: "Europe (35°N–72°N, 10°W–40°E)"
+    wrap_lon: true  # crosses 0° meridian
+
+  north_america:
+    lat_min:  25
+    lat_max:  75
+    lon_min: 230
+    lon_max: 300
+    description: "North America (25°N–75°N, 230°E–300°E)"
+
+  east_asia:
+    lat_min:  15
+    lat_max:  60
+    lon_min: 100
+    lon_max: 150
+    description: "East Asia (15°N–60°N, 100°E–150°E)"

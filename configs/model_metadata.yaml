@@ -1,0 +1,183 @@
+# AgentCast — model metadata and historical skill ranking
+# skill_rank / skill_wrmse generated automatically by scripts/build_model_metadata.py
+# data source: era5_10day_2025082012
+# skill_rank  : smaller rank is better (1 = lowest WRMSE = best)
+# skill_wrmse : Mean WRMSE (z_500 units m²/s² , t units K , msl units Pa)
+
+models:
+- pangu
+- stormer
+- fengwu
+- fuxi
+- graphcast
+- aurora
+- neuralgcm
+grid:
+  pangu:
+    H: 721
+    W: 1440
+    lat_type: linspace_90_-90
+  stormer:
+    H: 128
+    W: 256
+    lat_type: linspace_90_-90
+  fengwu:
+    H: 721
+    W: 1440
+    lat_type: linspace_90_-90
+  fuxi:
+    H: 721
+    W: 1440
+    lat_type: linspace_90_-90
+  graphcast:
+    H: 721
+    W: 1440
+    lat_type: linspace_90_-90
+  aurora:
+    H: 720
+    W: 1440
+    lat_type: linspace_90_-90_drop_south_pole
+  neuralgcm:
+    H: 256
+    W: 512
+    lat_type: model_defined
+skill_rank:
+  z_500:
+    lead_24h: {fengwu: 1, graphcast: 2, stormer: 3, pangu: 4, aurora: 5}
+    lead_48h: {fengwu: 1, stormer: 2, pangu: 3, graphcast: 4, aurora: 5}
+    lead_72h: {fengwu: 1, stormer: 2, pangu: 3, aurora: 4}
+    lead_120h: {stormer: 1, fengwu: 2, aurora: 3, pangu: 4}
+    lead_168h: {stormer: 1, fengwu: 2, aurora: 3, graphcast: 4, pangu: 5}
+    lead_240h: {fengwu: 1, stormer: 2, graphcast: 3, aurora: 4, pangu: 5}
+  t_850:
+    lead_24h: {stormer: 1, graphcast: 2, aurora: 3, fengwu: 4, pangu: 5}
+    lead_48h: {stormer: 1, fengwu: 2, graphcast: 3, aurora: 4, pangu: 5}
+    lead_72h: {fengwu: 1, stormer: 2, aurora: 3, pangu: 4}
+    lead_120h: {fengwu: 1, stormer: 2, pangu: 3, aurora: 4}
+    lead_168h: {stormer: 1, fengwu: 2, graphcast: 3, aurora: 4, pangu: 5}
+    lead_240h: {fengwu: 1, stormer: 2, graphcast: 3, aurora: 4, pangu: 5}
+  t2m:
+    lead_24h: {stormer: 1, graphcast: 2, aurora: 3, fengwu: 4, pangu: 5}
+    lead_48h: {stormer: 1, fengwu: 2, graphcast: 3, aurora: 4, pangu: 5}
+    lead_72h: {stormer: 1, fengwu: 2, pangu: 3, aurora: 4}
+    lead_120h: {stormer: 1, fengwu: 2, aurora: 3, pangu: 4}
+    lead_168h: {stormer: 1, fengwu: 2, graphcast: 3, pangu: 4, aurora: 5}
+    lead_240h: {fengwu: 1, stormer: 2, graphcast: 3, aurora: 4, pangu: 5}
+  msl:
+    lead_24h: {fengwu: 1, aurora: 2, stormer: 3, graphcast: 4, pangu: 5}
+    lead_48h: {stormer: 1, fengwu: 2, aurora: 3, graphcast: 4, pangu: 5}
+    lead_72h: {fengwu: 1, stormer: 2, aurora: 3, pangu: 4}
+    lead_120h: {stormer: 1, fengwu: 2, aurora: 3, pangu: 4}
+    lead_168h: {stormer: 1, fengwu: 2, aurora: 3, pangu: 4, graphcast: 5}
+    lead_240h: {fengwu: 1, stormer: 2, aurora: 3, graphcast: 4, pangu: 5}
+known_biases:
+  pangu:
+    t_850: slight_warm_bias_tropics
+    z_500: near_neutral
+  stormer:
+    t2m: slight_cold_bias_NH_winter
+    z_500: slight_low_bias_extratropics
+  fengwu:
+    t_850: slight_cold_bias
+    z_500: slight_low_bias
+  fuxi:
+    t2m: null
+    z_500: near_neutral
+  graphcast:
+    t_850: near_neutral
+    z_500: slight_high_bias_tropics
+  aurora:
+    t_850: warm_bias_lower_troposphere
+    z_500: high_bias_all_regions
+  neuralgcm:
+    t2m: null
+    z_500: high_spread_low_skill
+variable_support:
+  t2m: {pangu: true, stormer: true, fengwu: true, fuxi: false, graphcast: true, aurora: true, neuralgcm: false}
+  msl: {pangu: true, stormer: true, fengwu: true, fuxi: true, graphcast: true, aurora: true, neuralgcm: false}
+  z_500: {pangu: true, stormer: true, fengwu: true, fuxi: true, graphcast: true, aurora: true, neuralgcm: true}
+  t_850: {pangu: true, stormer: true, fengwu: true, fuxi: true, graphcast: true, aurora: true, neuralgcm: true}
+  u_500: {pangu: true, stormer: true, fengwu: true, fuxi: true, graphcast: true, aurora: true, neuralgcm: true}
+  v_500: {pangu: true, stormer: true, fengwu: true, fuxi: true, graphcast: true, aurora: true, neuralgcm: true}
+_skill_meta:
+  source: era5_10day_2025082012
+  init_times:
+  - '2025082012'
+  available_lead_hours:
+  - 6
+  - 12
+  - 18
+  - 30
+  - 36
+  - 42
+  - 54
+  - 60
+  - 78
+  - 84
+  - 90
+  - 96
+  - 102
+  - 108
+  - 114
+  - 132
+  - 138
+  - 144
+  - 150
+  - 156
+  - 162
+  - 168
+  - 174
+  - 186
+  - 192
+  - 198
+  - 204
+  - 210
+  - 216
+  - 222
+  - 228
+  - 234
+  - 240
+  models_in_report:
+  - aurora
+  - fengwu
+  - fuxi
+  - graphcast
+  - pangu
+  - stormer
+  canonical_leads_requested:
+  - 24
+  - 48
+  - 72
+  - 120
+  - 168
+  - 240
+  actual_leads_used: {24: 18, 48: 42, 72: 78, 120: 114, 168: 168, 240: 240}
+skill_wrmse:
+  z_500:
+    lead_24h: {fengwu: 32.452, graphcast: 35.665, stormer: 35.782, pangu: 36.82, aurora: 37.279}
+    lead_48h: {fengwu: 59.214, stormer: 62.096, pangu: 74.789, graphcast: 75.629, aurora: 79.313}
+    lead_72h: {fengwu: 124.102, stormer: 128.898, pangu: 183.838, aurora: 188.363}
+    lead_120h: {stormer: 253.035, fengwu: 263.766, aurora: 326.066, pangu: 337.76}
+    lead_168h: {stormer: 378.542, fengwu: 402.823, aurora: 466.755, graphcast: 508.683, pangu: 552.628}
+    lead_240h: {fengwu: 529.435, stormer: 658.202, graphcast: 691.995, aurora: 728.831, pangu: 905.297}
+  t_850:
+    lead_24h: {stormer: 0.529, graphcast: 0.53, aurora: 0.542, fengwu: 0.55, pangu: 0.649}
+    lead_48h: {stormer: 0.733, fengwu: 0.748, graphcast: 0.794, aurora: 0.854, pangu: 0.893}
+    lead_72h: {fengwu: 1.104, stormer: 1.14, aurora: 1.359, pangu: 1.407}
+    lead_120h: {fengwu: 1.511, stormer: 1.547, pangu: 1.819, aurora: 1.866}
+    lead_168h: {stormer: 2.159, fengwu: 2.223, graphcast: 2.506, aurora: 2.699, pangu: 2.848}
+    lead_240h: {fengwu: 2.577, stormer: 3.091, graphcast: 3.345, aurora: 3.512, pangu: 3.921}
+  t2m:
+    lead_24h: {stormer: 0.515, graphcast: 0.581, aurora: 0.583, fengwu: 0.59, pangu: 0.699}
+    lead_48h: {stormer: 0.694, fengwu: 0.784, graphcast: 0.789, aurora: 0.914, pangu: 0.948}
+    lead_72h: {stormer: 1.002, fengwu: 1.024, pangu: 1.341, aurora: 1.381}
+    lead_120h: {stormer: 1.42, fengwu: 1.455, aurora: 1.798, pangu: 1.811}
+    lead_168h: {stormer: 1.742, fengwu: 1.748, graphcast: 2.027, pangu: 2.421, aurora: 2.466}
+    lead_240h: {fengwu: 1.867, stormer: 2.245, graphcast: 2.609, aurora: 3.033, pangu: 3.093}
+  msl:
+    lead_24h: {fengwu: 42.094, aurora: 42.372, stormer: 44.836, graphcast: 45.822, pangu: 51.587}
+    lead_48h: {stormer: 74.291, fengwu: 74.791, aurora: 80.71, graphcast: 89.721, pangu: 99.866}
+    lead_72h: {fengwu: 137.986, stormer: 157.628, aurora: 192.104, pangu: 197.237}
+    lead_120h: {stormer: 270.159, fengwu: 284.405, aurora: 312.589, pangu: 328.376}
+    lead_168h: {stormer: 407.636, fengwu: 432.751, aurora: 467.11, pangu: 530.485, graphcast: 536.266}
+    lead_240h: {fengwu: 512.664, stormer: 658.723, aurora: 663.084, graphcast: 682.636, pangu: 776.706}

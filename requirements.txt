@@ -1,0 +1,25 @@
+# Direct dependencies observed in source; versions and compatibility are not validated.
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+pyyaml>=6.0
+xarray
+netCDF4
+matplotlib
+cartopy
+Pillow
+tqdm
+fastapi
+uvicorn
+httpx
+openai>=1.0
+pydantic
+# Training / local model inference; install a PyTorch build matching your CUDA first.
+torch
+transformers>=5.2.0  # Qwen3.5 architecture; compatibility with other packages is not yet validated
+accelerate>=0.29
+peft>=0.10
+safetensors
+datasets
+wandb>=0.17
+# Optional for vLLM service: vllm; optional training acceleration: deepspeed, flash-attn.

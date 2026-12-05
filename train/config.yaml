@@ -1,0 +1,129 @@
+# AgentCast — Flow-GRPO training configuration
+# Reference: AgentFlow (https://github.com/lupantech/AgentFlow) config.yaml
+
+# ============================================================
+# Training hyperparameters
+# ============================================================
+training:
+  # Optimizer (sft_vl uses sft_warmup.learning_rate; only here weight_decay / lr_scheduler / bf16 common)
+  weight_decay: 0.01
+  lr_scheduler: "cosine"
+  gradient_accumulation_steps: 2
+
+  # Mixed precision
+  bf16: true
+
+  # Saving
+  output_dir: "./checkpoints"
+
+# ============================================================
+# Reward function
+# ============================================================
+reward:
+  # MV-GRPO main reward: oracle-WRMSE improvement rate for each meteorological variable
+  # R_v = (WRMSE_equal - WRMSE_agent) / max(WRMSE_equal - WRMSE_optimal, 1e-3*WRMSE_equal)
+  # Note: these weights are applied after z-scoring MV-GRPO advantages; absolute values do not affect training stability
+  var_weights:
+    z500: 0.40
+    t850: 0.30
+    t2m:  0.20
+    msl:  0.10
+    # q850, u850, u500, v500 all use default weights (set in code to 1/n_vars)
+
+  # Auxiliary reward weights (also participates in MV-GRPO z-score normalization)
+  aux_weights:
+    _fmt: 0.30   # tool call formatcompliance (0~0.20 , partialcredit)
+    _geo: 0.20   # geostrophic-balance physical consistency (z_500 cross-correlation with u/v_500)
+
+  # Parse-failure penalty (replaces met_score when all meteorological variables are missing)
+  parse_failure_penalty: -0.5
+
+# ============================================================
+# Multimodal model settings (Phase 0 VL)
+# ============================================================
+vl_model:
+  backbone: "Qwen/Qwen3.5-9B"
+  local_path: "models/Qwen3.5-9B"
+  # Download command: 
+  #   huggingface-cli download Qwen/Qwen3.5-9B --local-dir models/Qwen3.5-9B
+  #
+  # VL sequence length (independent of the text model max_prompt_length + max_response_length): 
+  #   image tokens dominate: SFT_KEY_VARS(4) × (2 + 2×N_models) × 150 tokens/img
+  #   worst case (7 models): 4 × 16 × 150 = 9600 + text ~800 + response ~1024 ≈ 11424 tokens
+  #   → 16384 leave ~4K margin; 32000 would make attention activation memory much larger than needed ~4× , causing OOM
+  max_seq_length: 16384
+
+# ============================================================
+# SFT warm start (Phase 0)
+# ============================================================
+sft_warmup:
+  enabled: true
+  # The final paper Appendix J describes a 5,000-step released configuration,
+  # explicitly not rerun for the reported results.
+  steps: 5000
+  save_steps: 100
+  warmup_ratio: 0.005
+  vl_data_path: "./data/sft_real_forecasts_vl_qwen3.5-397b-jan.jsonl"
+  learning_rate: 1.0e-5
+  loss_mode: paper              # per-region mean CE, summed; use legacy for old weighted hard CE
+  rationale_label_smoothing: 0.5
+  weight_label_smoothing: 0.0
+  think_loss_weight: 0.3       # only used when loss_mode: legacy
+  # split train/validation by initialization hour (based on the last two hour digits of meta.init_time)
+  train_hours: [6, 18]           # 06Z / 18Z → training set
+  val_hours:   [0, 12]           # 00Z / 12Z → validation set
+  eval_steps: 2000                # run eval every N optimizer steps
+  batch_size: 1                 # per-GPU batch (LoRA mode has more memory headroom; increase if appropriate)
+  dataloader_num_workers: 3     # dataloader worker count; VLDataCollator has been moved to module scope (picklable)
+  lora:
+    enabled: false         # full-parameter setting described in the final paper
+    # Keep the adapter configuration unchanged when resuming a checkpoint.
+    r: 16
+    alpha: 32
+    dropout: 0.05
+    # Qwen3.5 all attention and FFN projection layers
+    target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+# ============================================================
+# MV-GRPO reinforcement learning (Phase 1 VL — run_vl_grpo_training)
+# ============================================================
+vl_grpo:
+  group_size: 4                 # number of rollouts per prompt (G); VL generation is slow , 4 is more practical than 8
+  temperature: 0.7              # rollout sampling temperature
+  max_new_tokens: 2200          # per-rollout maximum generated tokens (SFT response p99=2015 , with margin)
+  kl_coeff: 0.001               # KL divergence coefficient β (prevents drift from SFT initialization)
+  eps_clip_low: 0.2             # lower asymmetric clipping bound (negative-advantage direction)
+  eps_clip_high: 0.28           # upper asymmetric clipping bound (positive-advantage direction , prevents entropy collapse)
+  steps: 3000                   # total training steps
+  save_steps: 10                # checkpoint save interval
+  learning_rate: 5.0e-6         # AdamW learning rate
+
+  # full-parameter RL mode (use_lora: false): 
+  #   policy model  — full-parametertrainable
+  #   reference model — an independent frozen copy of the same checkpoint , used for the KL penalty
+  #   memory estimate (single-card H20 97GB): policy(18GB) + ref(18GB) + Adafactor(~3GB) + activations(~8GB) ≈ 47GB
+  use_lora: false
+  sft_checkpoint: "./checkpoints/sft_full_qwen3.5_9B_vl/checkpoint-3100"
+
+  # physics-guided lead-time weights φ(lead_h): medium range > long range > short range
+  #   short range (6–24h): weather regime is more deterministic , ensemble spread is small , reward signal is noisy → low weight
+  #   medium range (48–120h): ensemble spread is largest , ensemble weights have the strongest impact → high weight (strongest learning signal)
+  #   long range (>120h): uncertainty is very high , reward variance is high but still useful → medium weight
+  lead_weights:
+    24:  0.7    # short range: high determinism , ensemble weights have smaller impact
+    48:  0.9
+    72:  1.0    # medium rangepeak: ensemble spread is largest , weight selection is most important
+    96:  1.0
+    120: 1.0
+    144: 0.95
+    168: 0.9
+    192: 0.85
+    216: 0.8
+    240: 0.75   # long range: uncertainty is very high , signal is noisy
+
+# ============================================================
+# Monitoring and logging
+# ============================================================
+logging:
+  wandb_project: "agentcast-grpo"
+  log_every_n_steps: 1
