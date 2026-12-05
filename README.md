@@ -61,6 +61,8 @@ The second phase requires a compatible SFT checkpoint and verification data. See
 
 ## SFT checkpoint
 
+**Access:** The model repository is currently private; downloads require authorized Hugging Face access.
+
 The [step-8200 SFT checkpoint](https://huggingface.co/taohan10200/BlendCast-Qwen3.5-9B-SFT-8200) contains a complete Qwen3.5-9B multimodal model and processor. It merges the historical 8200-step text LoRA adapter into the base model. The vision encoder weights are unchanged from the base; the historical adapter does not demonstrate vision-encoder fine-tuning. This checkpoint has not been established as the model used for the paper results. See the model card for provenance and limitations.
 
 Download the model with the Hugging Face Hub Python package:
